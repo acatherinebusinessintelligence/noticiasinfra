@@ -651,7 +651,7 @@
         summary: "La dependencia entre sectores críticos aumenta el riesgo sistémico y la necesidad de resiliencia integrada.",
         detail: "El Foro Económico Mundial advierte que la hiperconectividad entre energía, agua, telecomunicaciones, puertos, transporte y satélites convierte a las infraestructuras críticas en un ecosistema altamente dependiente. Un incidente cibernético o físico puede escalar rápidamente a crisis nacionales o regionales.",
         tags: ["WEF", "Infra crítica", "Resiliencia"],
-        image: "https://images.unsplash.com/photo-1516321310764-8d6a5c2e6c7f?auto=format&fit=crop&w=1200&q=80",
+        image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=80",
         alt: "Infraestructura crítica global",
         links: [{ label: "Ver fuente", url: "https://es.weforum.org/stories/2026/01/por-que-las-infraestructuras-criticas-son-una-bomba-de-relojeria/" }]
       },
@@ -932,7 +932,7 @@
 
       article.innerHTML = `
         <div class="image-wrap">
-          <img src="${item.image}" alt="${item.alt}" loading="lazy" />
+          <img src="${item.image}" alt="${item.alt}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80';" />
           <div class="pill ${item.category}">${labels[item.category]}</div>
         </div>
         <div class="content">
