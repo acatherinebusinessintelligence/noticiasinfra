@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Radar interactivo de noticias sobre infraestructura digital, ciberseguridad, nube, redes y resiliencia." />
+  <title>Radar de Noticias | Gestión de Infraestructura</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d8e0ea;
+      --paper: #ffffff;
+      --soft: #f5f7fb;
+      --navy: #163a70;
+      --blue: #2563eb;
+      --cyan: #00a7c7;
+      --green: #0f766e;
+      --orange: #ef7d00;
+      --danger: #b42318;
+      --shadow: 0 18px 45px rgba(18, 35, 63, 0.13);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--soft);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select { font: inherit; }
+
+    a { color: inherit; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hero {
+      color: #fff;
+      background:
+        linear-gradient(rgba(10, 30, 58, 0.78), rgba(10, 30, 58, 0.72)),
+        url("https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2200&q=80") center/cover;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-inner {
+      width: min(1180px, calc(100% - 32px));
+      min-height: 430px;
+      margin: 0 auto;
+      padding: 42px 0 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 36px;
+      align-items: end;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.83rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #32d583;
+      box-shadow: 0 0 0 5px rgba(50, 213, 131, 0.16);
+    }
+
+    h1 {
+      max-width: 860px;
+      margin: 18px 0 16px;
+      font-size: clamp(2.25rem, 6vw, 4.7rem);
+      line-height: 1.03;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      max-width: 780px;
+      margin: 0;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 1.08rem;
+      line-height: 1.7;
+    }
+
+    .hero-panel {
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-panel h2 {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 12px 10px;
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.14);
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.45rem;
+      color: #fff;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 3px;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .toolbar-inner {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 14px 0;
+      display: grid;
+      grid-template-columns: 1fr minmax(250px, 390px);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--navy);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .tab:hover { transform: translateY(-1px); border-color: #aebdd0; }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab:focus-visible,
+    .search:focus,
+    .source-link:focus-visible,
+    .icon-button:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.28); outline-offset: 2px; }
+
+    .search-wrap { position: relative; }
+
+    .search {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 44px 0 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      color: var(--ink);
+      outline: 0;
+    }
+
+    .search-wrap::after {
+      content: "⌕";
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-53%);
+      color: var(--muted);
+      font-size: 1.35rem;
+      pointer-events: none;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 72px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .summary-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 10px 28px rgba(18, 35, 63, 0.06);
+    }
+
+    .summary-card strong {
+      display: block;
+      color: var(--navy);
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .summary-card span {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(1.45rem, 3vw, 2.15rem);
+    }
+
+    .results-count {
+      color: var(--muted);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .news-card {
+      display: flex;
+      min-height: 100%;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper);
+      box-shadow: 0 14px 32px rgba(18, 35, 63, 0.08);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .news-card:hover {
+      transform: translateY(-4px);
+      border-color: #aebdd0;
+      box-shadow: 0 20px 46px rgba(18, 35, 63, 0.14);
+    }
+
+    .news-card:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 3px;
+    }
+
+    .image-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #dce6f2;
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .news-card:hover img { transform: scale(1.04); }
+
+    .pill {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .pill.mundial { background: var(--blue); }
+    .pill.latam { background: var(--green); }
+    .pill.colombia { background: var(--orange); }
+
+    .content {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      padding: 18px;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .content h3 {
+      margin: 9px 0 10px;
+      color: var(--navy);
+      font-size: 1.08rem;
+      line-height: 1.32;
+    }
+
+    .content p {
+      margin: 0;
+      color: #3e4a5d;
+      font-size: 0.94rem;
+      line-height: 1.58;
+    }
+
+    .impact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 15px 0 16px;
+    }
+
+    .impact span {
+      padding: 6px 9px;
+      border: 1px solid #e3e8ef;
+      border-radius: 999px;
+      background: #f8fafc;
+      color: var(--navy);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .source-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .source-link:hover { background: #24518f; transform: translateY(-1px); }
+
+    .empty {
+      display: none;
+      padding: 34px;
+      border: 1px dashed #aebdd0;
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 18, 37, 0.72);
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-box {
+      width: min(860px, 100%);
+      max-height: 88vh;
+      overflow: hidden;
+      border-radius: var(--radius);
+      background: #fff;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.32);
+    }
+
+    .modal-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      padding: 24px;
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .modal-kicker {
+      margin: 0 0 8px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+      line-height: 1.18;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .modal-body {
+      max-height: calc(88vh - 128px);
+      overflow: auto;
+      padding: 24px;
+      line-height: 1.72;
+    }
+
+    .modal-body p { margin: 0 0 18px; }
+
+    .analysis-list {
+      display: grid;
+      gap: 12px;
+      margin: 18px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .analysis-list li {
+      padding: 14px;
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius);
+      background: #f6f9fc;
+    }
+
+    .modal-source {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border: 1px solid #dce6f2;
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .modal-source a {
+      color: var(--navy);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 980px) {
+      .hero-inner { grid-template-columns: 1fr; align-items: start; }
+      .hero-panel { max-width: 480px; }
+      .toolbar-inner { grid-template-columns: 1fr; }
+      .summary { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .hero-inner { width: min(100% - 24px, 1180px); min-height: auto; padding: 34px 0 28px; }
+      .toolbar-inner,
+      main { width: min(100% - 24px, 1180px); }
+      .tabs { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .tab { padding: 0 10px; }
+      .summary { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; gap: 6px; }
+      .modal { padding: 10px; }
+      .modal-header,
+      .modal-body { padding: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">UNIMINUTO · Gestión de Infraestructura · Radar 2026</div>
+        <h1>Noticias que explican la infraestructura digital del mundo real</h1>
+        <p class="hero-copy">
+          Un tablero interactivo para analizar incidentes, caídas de servicios, ciberseguridad,
+          nube, redes, resiliencia y decisiones estratégicas que afectan a organizaciones,
+          países y usuarios.
+        </p>
+      </div>
+      <aside class="hero-panel" aria-label="Resumen del radar">
+        <h2>Cobertura del radar</h2>
+        <div class="hero-metrics">
+          <div class="metric"><strong id="heroTotal">0</strong><span>noticias</span></div>
+          <div class="metric"><strong>3</strong><span>ejes</span></div>
+          <div class="metric"><strong>2026</strong><span>contexto</span></div>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="Filtros de noticias">
+    <div class="toolbar-inner">
+      <div class="tabs" role="tablist" aria-label="Filtrar por región">
+        <button class="tab active" type="button" data-filter="all" role="tab" aria-selected="true">Todo</button>
+        <button class="tab" type="button" data-filter="mundial" role="tab" aria-selected="false">Mundial</button>
+        <button class="tab" type="button" data-filter="latam" role="tab" aria-selected="false">Latinoamérica</button>
+        <button class="tab" type="button" data-filter="colombia" role="tab" aria-selected="false">Colombia</button>
+      </div>
+      <label class="search-wrap">
+        <span class="sr-only">Buscar noticias</span>
+        <input class="search" id="search" autocomplete="off" placeholder="Buscar por nube, redes, IA, país..." />
+      </label>
+    </div>
+  </nav>
+
+  <main>
+    <section class="summary" aria-label="Indicadores">
+      <div class="summary-card"><strong id="totalCount">0</strong><span>Noticias curadas</span></div>
+      <div class="summary-card"><strong id="mundialCount">0</strong><span>Casos mundiales</span></div>
+      <div class="summary-card"><strong id="latamCount">0</strong><span>Casos de Latinoamérica</span></div>
+      <div class="summary-card"><strong id="colombiaCount">0</strong><span>Casos de Colombia</span></div>
+    </section>
+
+    <div class="section-head">
+      <h2>Radar de noticias</h2>
+      <div class="results-count" id="resultsCount" aria-live="polite"></div>
+    </div>
+
+    <section class="grid" id="newsGrid" aria-label="Listado de noticias"></section>
+    <div id="emptyState" class="empty">No hay noticias que coincidan con la búsqueda o el filtro seleccionado.</div>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <article class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header">
+        <div>
+          <p class="modal-kicker" id="modalKicker"></p>
+          <h3 id="modalTitle"></h3>
+        </div>
+        <button class="icon-button" id="closeModal" type="button" aria-label="Cerrar análisis">×</button>
+      </header>
+      <div class="modal-body">
+        <p id="modalText"></p>
+        <div class="modal-source">
+          <strong>Fuente principal</strong>
+          <a href="#" target="_blank" rel="noopener noreferrer" id="modalLink">Abrir noticia</a>
+        </div>
+        <ul class="analysis-list">
+          <li><strong>Lectura técnica:</strong> ¿qué componente de infraestructura falla o se tensiona?</li>
+          <li><strong>Lectura de negocio:</strong> ¿qué servicio, usuario o proceso se afecta?</li>
+          <li><strong>Lectura de gobierno:</strong> ¿qué controles, métricas o decisiones deberían existir?</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const news = [
+      {
+        category: "mundial",
+        date: "Monitoreo global 2026",
+        title: "Mapa mundial de interrupciones y outages",
+        summary: "La observabilidad global muestra cómo una falla regional puede propagarse a múltiples servicios digitales.",
+        detail: "El mapa global de interrupciones de ThousandEyes permite visualizar caídas de Internet, proveedores cloud, operadores y plataformas en tiempo real. Este tipo de herramientas es fundamental para explicar observabilidad, monitoreo distribuido, correlación de eventos y resiliencia digital a escala mundial.",
+        tags: ["Outages", "Monitoreo", "NOC"],
+        image: "https://images.unsplash.com/photo-1523961131990-5ea7c61b2107?auto=format&fit=crop&w=1200&q=80",
+        alt: "Mapa global de conectividad",
+        links: [{ label: "Ver fuente", url: "https://www.thousandeyes.com/es-es/outages/" }]
+      },
+      {
+        category: "mundial",
+        date: "WEF · 2026",
+        title: "Infraestructuras críticas como bomba de relojería",
+        summary: "La dependencia entre sectores críticos aumenta el riesgo sistémico y la necesidad de resiliencia integrada.",
+        detail: "El Foro Económico Mundial advierte que la hiperconectividad entre energía, agua, telecomunicaciones, puertos, transporte y satélites convierte a las infraestructuras críticas en un ecosistema altamente dependiente. Un incidente cibernético o físico puede escalar rápidamente a crisis nacionales o regionales.",
+        tags: ["WEF", "Infra crítica", "Resiliencia"],
+        image: "https://images.unsplash.com/photo-1516321310764-8d6a5c2e6c7f?auto=format&fit=crop&w=1200&q=80",
+        alt: "Infraestructura crítica global",
+        links: [{ label: "Ver fuente", url: "https://es.weforum.org/stories/2026/01/por-que-las-infraestructuras-criticas-son-una-bomba-de-relojeria/" }]
+      },
+      {
+        category: "latam",
+        date: "ACIS · 2026",
+        title: "Deepfakes, DDoS y ataques más inteligentes",
+        summary: "Las amenazas evolucionan hacia modelos automatizados y altamente dirigidos contra servicios digitales.",
+        detail: "La Asociación Colombiana de Ingenieros de Sistemas destaca el incremento de deepfakes, ataques a APIs, DDoS y compromiso de cadenas de suministro en América Latina. La sofisticación de amenazas obliga a fortalecer gobierno de identidades, monitoreo de tráfico y protección de plataformas digitales.",
+        tags: ["Deepfake", "APIs", "Supply Chain"],
+        image: "https://images.unsplash.com/photo-1510511459019-5dda7724fd87?auto=format&fit=crop&w=1200&q=80",
+        alt: "Ataques avanzados y deepfakes",
+        links: [{ label: "Ver fuente", url: "https://www.acis.org.co/blog/noticias-2/ataques-mas-inteligentes-riesgos-mayores-el-panorama-de-2026-6103" }]
+      },
+      {
+        category: "colombia",
+        date: "Abril 2026",
+        title: "Colombia reduce ataques, pero aumenta la sofisticación",
+        summary: "Las amenazas migran hacia infraestructura crítica, automatización y operaciones de alto impacto.",
+        detail: "Aunque Colombia reporta una reducción porcentual de ciberataques en 2025, los informes advierten que las amenazas de 2026 serán más sofisticadas y orientadas a infraestructura crítica. Esto implica fortalecer capacidades de detección, automatización y resiliencia operacional.",
+        tags: ["Threat Intel", "Infra crítica", "SOC"],
+        image: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1200&q=80",
+        alt: "Centro de monitoreo ciberseguridad Colombia",
+        links: [{ label: "Ver fuente", url: "https://mobiletime.la/noticias/07/04/2026/colombia-reduce-ciberataques/" }]
+      },
+      {
+        category: "mundial",
+        date: "Enero-mayo 2026",
+        title: "Panorama global de caídas de red e Internet health",
+        summary: "Los incidentes globales muestran una dependencia creciente de carriers, hyperscalers y grandes plataformas.",
+        detail: "El informe global de caídas de red e Internet health evidencia que, aunque el total de incidentes puede disminuir, la complejidad aumenta cuando la operación depende de pocos grandes proveedores, carriers, nubes e intermediarios críticos. Para Gestión de Infraestructura, esta noticia permite discutir disponibilidad, dependencia tecnológica, arquitectura distribuida, observabilidad y planes de continuidad.",
+        tags: ["Redes", "Disponibilidad", "Observabilidad"],
+        image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+        alt: "Centro de datos y conectividad global",
+        links: [{ label: "Ver fuente", url: "https://magistercto.com/infraestructura/informe-2026-caidas-de-red-y-salud-de-internet/" }]
+      },
+      {
+        category: "mundial",
+        date: "22 de enero de 2026",
+        title: "Caída global de Microsoft y servicios en la nube",
+        summary: "La interrupción evidencia el impacto operativo cuando productividad, identidad y nube dependen de una misma plataforma.",
+        detail: "Una caída global de Microsoft impacta servicios ampliamente usados como Microsoft 365 y Azure. El caso permite analizar dependencia de nube pública, autenticación, continuidad operativa, redundancia, gestión de incidentes y comunicación con usuarios finales.",
+        tags: ["Nube", "Microsoft 365", "Continuidad"],
+        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1200&q=80",
+        alt: "Infraestructura cloud global",
+        links: [
+          { label: "Ver fuente", url: "https://www.iebschool.com/hub/caida-de-microsoft-azure-el-apagon-del-cloud-que-paralizo-a-miles-de-empresas/" },
+          { label: "Causa técnica", url: "https://ciberseguridadegalicia.gal/es/actualidad/noticias/caida-global-de-microsoft-azure-y-microsoft-365-por-un-fallo-de-dns-afecta-a-millones-de-usuarios-en-todo-el-mundo" },
+          { label: "Lecciones", url: "https://comsistelco.com/cuando-la-nube-se-nubla-la-caida-de-aws-y-microsoft-azure-3-lecciones-criticas-sobre-resiliencia-digital/" }
+        ]
+      },
+      {
+        category: "mundial",
+        date: "17 de febrero de 2026",
+        title: "Caída masiva de YouTube, Google y Pinterest",
+        summary: "Un incidente de infraestructura puede afectar búsqueda, video, redes visuales y comunicación digital.",
+        detail: "La caída simultánea de grandes servicios digitales como YouTube, Google y Pinterest permite explicar riesgos de concentración, interdependencia entre servicios, DNS, CDN, balanceadores, APIs y operación de plataformas masivas.",
+        tags: ["Plataformas", "CDN", "Dependencia"],
+        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80",
+        alt: "Persona usando servicios digitales",
+        links: [
+          { label: "Ver fuente", url: "https://ruptura360.mx/viral/reporte-de-caida-masiva-en-youtube-google-y-pinterest-hoy-17-de-febrero-de-2026/" },
+          { label: "Cobertura", url: "https://laopinion.com/2026/02/18/caida-global-de-youtube-y-youtube-tv-que-paso-cuantos-usuarios-se-vieron-afectados-y-que-dijo-google-al-respecto/" }
+        ]
+      },
+      {
+        category: "mundial",
+        date: "2026",
+        title: "Crisis global de ciberseguridad e infraestructuras críticas",
+        summary: "Telecomunicaciones, hospitales, energía, transporte y finanzas enfrentan ataques con impacto físico y digital.",
+        detail: "La crisis global de ciberseguridad 2026 se relaciona con espionaje, robo de sesiones, ataques a telecomunicaciones y amenazas a infraestructura crítica. En clase se conecta con Zero Trust, hardening, segmentación, monitoreo, respuesta a incidentes y protección de servicios esenciales.",
+        tags: ["Zero Trust", "Riesgo", "Infraestructura crítica"],
+        image: "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?auto=format&fit=crop&w=1200&q=80",
+        alt: "Ciberseguridad e infraestructura crítica",
+        links: [
+          { label: "Ver fuente", url: "https://cyberix.cl/blog/ciberseguridad/crisis-ciberseguridad-global-2026-amenazas-infraestructura/" },
+          { label: "Botnets", url: "https://cyberix.cl/blog/ciberseguridad/cibercrimen-como-servicio-infraestructura-critica-2026/" },
+          { label: "WEF", url: "https://es.weforum.org/stories/2026/01/por-que-las-infraestructuras-criticas-son-una-bomba-de-relojeria/" }
+        ]
+      },
+      {
+        category: "mundial",
+        date: "2026",
+        title: "Oracle, IA y presión por centros de datos",
+        summary: "La expansión de infraestructura para IA obliga a revisar costos, liquidez, talento y sostenibilidad tecnológica.",
+        detail: "El caso Oracle permite analizar una tensión estratégica: la infraestructura de IA exige inversiones masivas en centros de datos, energía, GPU, nube y operación. Las decisiones financieras y de talento se vuelven parte del modelo de infraestructura empresarial.",
+        tags: ["IA", "Data centers", "Estrategia"],
+        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80",
+        alt: "Chips e infraestructura para inteligencia artificial",
+        links: [
+          { label: "Ver fuente", url: "https://elpais.com/economia/2026-03-06/oracle-planea-miles-de-despidos-por-la-crisis-de-liquidez-derivada-de-su-agresiva-inversion-en-ia.html" },
+          { label: "EFE", url: "https://efe.com/mundo/2026-04-01/oracle-despidos-masivos-inteligencia-artificial/" }
+        ]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Digitalización acelerada con brechas de seguridad",
+        summary: "La región crece en servicios digitales, pero mantiene debilidades en protección, monitoreo y educación del usuario.",
+        detail: "En Latinoamérica, la digitalización avanza con rapidez, pero las brechas de seguridad siguen siendo profundas. Esto convierte a la región en un escenario atractivo para crimen digital, especialmente troyanos bancarios móviles, fraude, robo de credenciales y ataques contra usuarios finales. Para Gestión de Infraestructura, el punto central es que la transformación digital no puede crecer más rápido que la seguridad, la observabilidad y la capacidad de respuesta.",
+        tags: ["Riesgo regional", "Fraude digital", "Seguridad"],
+        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80",
+        alt: "Equipo de tecnología analizando riesgos digitales",
+        links: [{ label: "Ver fuente", url: "https://www.noticiasrcn.com/opinion/enrique-fenollosa-1987/asi-pinta-la-ciberseguridad-en-latinoamerica-para-2026-992590" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Talento, IA y cadena de suministro elevan el riesgo",
+        summary: "La dependencia de terceros y la brecha de talento hacen más difícil proteger servicios críticos.",
+        detail: "El análisis regional del WEF para América Latina y el Caribe señala una aceleración del riesgo por inteligencia artificial, fragmentación geopolítica, cadenas de suministro complejas y dependencia de terceros. El problema no es solo técnico: también es de talento, gobierno, visibilidad y capacidad de tomar decisiones sobre proveedores críticos.",
+        tags: ["IA", "Terceros", "Talento"],
+        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
+        alt: "Panel de datos y analítica regional",
+        links: [{ label: "Ver fuente", url: "https://colombiainteligente.org/tendencias/global-cybersecurity-outlook-2026-regional-analysis-latin-america-and-the-caribbean/" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Gobierno y telecomunicaciones bajo mayor exposición",
+        summary: "Infostealers y ransomware afectan sectores que sostienen conectividad, identidad y servicios públicos.",
+        detail: "El Compromise Report 2026 muestra exposición relevante de Gobierno y Telecomunicaciones frente a infostealers y ransomware, especialmente en Centroamérica y el Caribe. Esta noticia permite explicar por qué las credenciales, los accesos administrativos, la segmentación y el monitoreo de endpoints son piezas críticas de la infraestructura.",
+        tags: ["Telecom", "Gobierno", "Ransomware"],
+        image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80",
+        alt: "Centro de operaciones de ciberseguridad",
+        links: [{ label: "Ver fuente", url: "https://www.itsitio.com/seguridad/compromise-report-2026-por-que-el-cibercrimen-en-latinoamerica-es-hoy-mas-sigiloso-que-nunca/" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Ransomware con IA y extorsión cuádruple",
+        summary: "Los ataques combinan cifrado, filtración, DDoS y presión reputacional sobre usuarios y proveedores.",
+        detail: "Las tendencias regionales muestran ransomware impulsado por IA, extorsión cuádruple, DDoS, robo de datos y presión directa sobre clientes. Frente a esto, se fortalecen modelos como Zero Trust, SOCs autónomos, automatización de respuesta y gobierno de soberanía digital.",
+        tags: ["Zero Trust", "SOC", "DDoS"],
+        image: "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=1200&q=80",
+        alt: "Infraestructura de servidores iluminada",
+        links: [{ label: "Ver fuente", url: "https://www.fayerwayer.com/internet/2026/03/08/blindaje-regional-las-5-tendencias-de-ciberseguridad-que-definen-la-soberania-digital/" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "La nube como nuevo núcleo de riesgo operativo",
+        summary: "APIs, SaaS, contenedores, identidad y datos exigen controles permanentes, no revisiones aisladas.",
+        detail: "La nube ya no es un complemento: es parte estructural de la arquitectura empresarial. Los incidentes de seguridad nativa de nube, APIs, SaaS y configuraciones mal gestionadas muestran que la región necesita madurez en arquitectura cloud, IAM, gobierno de datos, monitoreo continuo y respuesta automatizada.",
+        tags: ["Cloud", "APIs", "SaaS"],
+        image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80",
+        alt: "Servidores para servicios cloud",
+        links: [{ label: "Ver fuente", url: "https://playmarketing.net/seguridad-en-la-nube-en-2026-mas-del-97-de-empresas-reporta-incidentes-segun-informe-de-red-hat/" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Fragilidad energética y de conectividad regional",
+        summary: "Caídas prolongadas de red eléctrica o Internet afectan servicios digitales y continuidad operativa.",
+        detail: "La fragilidad energética y de conectividad en algunos países latinoamericanos demuestra que la infraestructura digital depende de capas físicas: electricidad, enlaces, carriers, datacenters y redundancia. Cuando falla la energía o la conectividad, también fallan servicios financieros, educación, salud, gobierno y comercio digital.",
+        tags: ["Energía", "Conectividad", "Resiliencia"],
+        image: "https://images.unsplash.com/photo-1498084393753-b411b2d26b34?auto=format&fit=crop&w=1200&q=80",
+        alt: "Torres eléctricas y conectividad",
+        links: [{ label: "Ver fuente", url: "https://www.facebook.com/100057377772838/posts/-internet-bajo-fuego-por-qu%C3%A9-se-est%C3%A1-cayendo-la-red-en-2026-%EF%B8%8Fsi/" }]
+      },
+      {
+        category: "latam",
+        date: "2026",
+        title: "Apagado 2G/3G y presión sobre el core de red",
+        summary: "La migración hacia 4G/5G exige capacidad, seguridad, planeación y gestión de dispositivos legados.",
+        detail: "El apagado progresivo de redes 2G y 3G obliga a modernizar el core de telecomunicaciones, migrar usuarios y dispositivos, reforzar seguridad y absorber más tráfico en redes 4G y 5G. El caso es útil para explicar deuda técnica, transición tecnológica y continuidad de servicios conectados.",
+        tags: ["4G/5G", "Core", "Modernización"],
+        image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1200&q=80",
+        alt: "Antena de telecomunicaciones",
+        links: [{ label: "Ver fuente", url: "https://www.bnamericas.com/es/reportajes/bajo-la-lupa-el-apagado-de-las-redes-de-legado-en-latinoamerica" }]
+      },
+      {
+        category: "colombia",
+        date: "22-24 febrero 2026",
+        title: "Bancolombia y una de las mayores fallas bancarias del año",
+        summary: "Un mantenimiento fallido y componentes de proveedor externo generaron una interrupción masiva.",
+        detail: "La caída masiva de Bancolombia durante febrero de 2026 se convirtió en uno de los casos más relevantes de continuidad operativa y dependencia tecnológica en Colombia. La interrupción afectó millones de usuarios en app, cajeros y servicios físicos. El caso permite analizar mantenimiento crítico, sincronización entre datacenters, dependencia de proveedores, alta disponibilidad y gestión de crisis tecnológica.",
+        tags: ["Banca digital", "Continuidad", "Datacenter"],
+        image: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80",
+        alt: "Banca digital y servicios financieros",
+        links: [
+          { label: "Ver fuente", url: "https://www.noticiascaracol.com/economia/bancolombia-emitio-nuevo-comunicado-sobre-el-estado-de-sus-servicios-este-24-de-febrero" },
+          { label: "Cronología", url: "https://www.cronista.com/colombia/actualidad-co/caida-de-bancolombia-todo-lo-que-se-sabe-de-la-falla-global-que-afecto-a-millones-de-clientes/" },
+          { label: "Compensaciones", url: "https://www.marca.com/co/2026/02/24/bancolombia-apagon-todos-servicios-anuncia-posibles-compensaciones-fallas.html" }
+        ]
+      },
+      {
+        category: "colombia",
+        date: "2026",
+        title: "Cancillería: caída de sistemas y amenaza cibernética",
+        summary: "La interrupción afectó servicios ciudadanos críticos y activó protocolos de ciberseguridad del Estado.",
+        detail: "La caída de sistemas de la Cancillería, incluidos servicios asociados a pasaportes, fue tratada como una amenaza cibernética. El caso muestra cómo la infraestructura estatal y los servicios ciudadanos dependen de plataformas digitales resilientes, monitoreo permanente y coordinación entre entidades como MinTIC y ColCERT.",
+        tags: ["Gobierno digital", "Pasaportes", "Ciberseguridad"],
+        image: "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1200&q=80",
+        alt: "Infraestructura digital del Estado",
+        links: [{ label: "Ver fuente", url: "https://www.noticiascaracol.com/colombia/cancilleria-entrega-nuevo-reporte-sobre-caida-de-su-sistema-y-habla-de-amenaza-cibernetica" }]
+      },
+      {
+        category: "colombia",
+        date: "Enero 2026",
+        title: "Caída masiva de la red de Claro Colombia",
+        summary: "Las fallas dejaron usuarios sin conectividad móvil y fija en distintas regiones del país.",
+        detail: "Las fallas masivas de Claro Colombia durante 2026 afectaron telefonía móvil, internet y datos en varias regiones del país. Este caso permite discutir redundancia de telecomunicaciones, disponibilidad regional, monitoreo de red, SLA y dependencia de operadores para actividades económicas y sociales.",
+        tags: ["Telecom", "Internet", "Disponibilidad"],
+        image: "https://images.unsplash.com/photo-1487887235947-a955ef187fcc?auto=format&fit=crop&w=1200&q=80",
+        alt: "Antenas y telecomunicaciones",
+        links: [
+          { label: "Ver fuente", url: "https://elolfato.com/nacion/usuarios-reportan-caida-masiva-de-la-red-de-claro-en-varias-regiones-del-pais" },
+          { label: "Cobertura", url: "https://www.diariodelsur.com.co/claro-colombia-en-caos-fallas-afectaron-a-usuarios-en-todo-el-pais/" }
+        ]
+      },
+      {
+        category: "colombia",
+        date: "Febrero 2026",
+        title: "Inundaciones impactan telecomunicaciones en Córdoba",
+        summary: "La recuperación parcial de estaciones base evidenció la vulnerabilidad climática de la conectividad nacional.",
+        detail: "Las inundaciones en Córdoba afectaron estaciones base y servicios de telecomunicaciones, demostrando cómo la infraestructura digital depende también de condiciones climáticas y resiliencia física. El caso permite relacionar continuidad operativa, gestión de desastres y recuperación de servicios críticos.",
+        tags: ["Clima", "Resiliencia", "Infraestructura física"],
+        image: "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1200&q=80",
+        alt: "Clima extremo e infraestructura",
+        links: [{ label: "Ver fuente", url: "https://www.vanguardia.com/colombia/2026/02/21/en-un-95-funcionan-las-telecomunicaciones-en-cordoba-tras-inundaciones/" }]
+      },
+      {
+        category: "colombia",
+        date: "2026",
+        title: "Regulación y reporte de interrupciones en telecom",
+        summary: "La CRC y los operadores fortalecen métricas de disponibilidad y continuidad de servicios.",
+        detail: "La regulación colombiana obliga a operadores a reportar interrupciones programadas y mantener métricas de disponibilidad. Este punto es útil para enseñar gobernanza, SLA, cumplimiento regulatorio, transparencia y monitoreo de infraestructura crítica de comunicaciones.",
+        tags: ["CRC", "SLA", "Gobernanza"],
+        image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
+        alt: "Monitoreo y regulación digital",
+        links: [{ label: "Ver PDF", url: "https://www.claro.com.co/portal/co/recursos_contenido/pdf/interrupciones_programadas_01-mayo-2026.pdf" }]
+      },
+      {
+        category: "colombia",
+        date: "2026",
+        title: "Infraestructura crítica y ciberseguridad en Colombia",
+        summary: "Los ataques evolucionan hacia objetivos más estratégicos y servicios esenciales para el país.",
+        detail: "Los análisis nacionales de ciberseguridad muestran que sectores como salud, educación, energía, transporte, agua, finanzas y entidades públicas continúan altamente expuestos. Aunque algunos indicadores muestran reducción de ataques, la sofisticación de amenazas aumenta y obliga a fortalecer resiliencia digital.",
+        tags: ["Infraestructura crítica", "Riesgo país", "Protección"],
+        image: "https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=80",
+        alt: "Ciberseguridad en Colombia",
+        links: [
+          { label: "Ver fuente", url: "https://www.tecnoseguro.com/analisis/seguridad-informatica/ciberataques-colombia-amenaza-digital" },
+          { label: "ColCERT", url: "https://www.colcert.gov.co/800/articles-198657_Lineamientos_para_la_identificacion_de_InfraestructurasCriticas_Ciberneticas_V1.pdf" }
+        ]
+      }
+    ];
+
+    const labels = { mundial: "Mundial", latam: "Latinoamérica", colombia: "Colombia" };
+    const tabs = document.querySelectorAll(".tab");
+    const search = document.getElementById("search");
+    const grid = document.getElementById("newsGrid");
+    const emptyState = document.getElementById("emptyState");
+    const resultsCount = document.getElementById("resultsCount");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalKicker = document.getElementById("modalKicker");
+    const modalText = document.getElementById("modalText");
+    const modalLink = document.getElementById("modalLink");
+    const closeModal = document.getElementById("closeModal");
+    let currentFilter = "all";
+    let lastFocusedElement = null;
+
+    function normalize(value) {
+      return value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function createCard(item, index) {
+      const article = document.createElement("article");
+      article.className = "news-card";
+      article.tabIndex = 0;
+      article.dataset.index = index;
+
+      const links = item.links.map((link) => `
+        <a class="source-link" href="${link.url}" target="_blank" rel="noopener noreferrer">${link.label} ↗</a>
+      `).join("");
+
+      article.innerHTML = `
+        <div class="image-wrap">
+          <img src="${item.image}" alt="${item.alt}" loading="lazy" />
+          <div class="pill ${item.category}">${labels[item.category]}</div>
+        </div>
+        <div class="content">
+          <div class="date">${item.date}</div>
+          <h3>${item.title}</h3>
+          <p>${item.summary}</p>
+          <div class="impact">${item.tags.map((tag) => `<span>${tag}</span>`).join("")}</div>
+          <div class="card-actions">${links}</div>
+        </div>
+      `;
+
+      article.addEventListener("click", () => openModal(item, article));
+      article.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openModal(item, article);
+        }
+      });
+
+      article.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", (event) => event.stopPropagation());
+      });
+
+      return article;
+    }
+
+    function renderCards() {
+      const fragment = document.createDocumentFragment();
+      news.forEach((item, index) => fragment.appendChild(createCard(item, index)));
+      grid.appendChild(fragment);
+    }
+
+    function updateCounts() {
+      const counts = news.reduce((acc, item) => {
+        acc[item.category] += 1;
+        return acc;
+      }, { mundial: 0, latam: 0, colombia: 0 });
+
+      document.getElementById("heroTotal").textContent = news.length;
+      document.getElementById("totalCount").textContent = news.length;
+      document.getElementById("mundialCount").textContent = counts.mundial;
+      document.getElementById("latamCount").textContent = counts.latam;
+      document.getElementById("colombiaCount").textContent = counts.colombia;
+    }
+
+    function filterCards() {
+      const query = normalize(search.value.trim());
+      let visible = 0;
+
+      document.querySelectorAll(".news-card").forEach((card) => {
+        const item = news[Number(card.dataset.index)];
+        const haystack = normalize([
+          item.category,
+          labels[item.category],
+          item.date,
+          item.title,
+          item.summary,
+          item.detail,
+          item.tags.join(" ")
+        ].join(" "));
+        const matchFilter = currentFilter === "all" || item.category === currentFilter;
+        const matchSearch = !query || haystack.includes(query);
+        const show = matchFilter && matchSearch;
+
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      resultsCount.textContent = `${visible} de ${news.length} noticias`;
+      emptyState.style.display = visible ? "none" : "block";
+    }
+
+    function openModal(item, trigger) {
+      lastFocusedElement = trigger;
+      modalKicker.textContent = `${labels[item.category]} · ${item.date}`;
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.detail;
+      modalLink.href = item.links[0].url;
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      closeModal.focus();
+    }
+
+    function closeModalWindow() {
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((button) => {
+          button.classList.remove("active");
+          button.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        currentFilter = tab.dataset.filter;
+        filterCards();
+      });
+    });
+
+    search.addEventListener("input", filterCards);
+    closeModal.addEventListener("click", closeModalWindow);
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModalWindow();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.classList.contains("show")) closeModalWindow();
+    });
+
+    renderCards();
+    updateCounts();
+    filterCards();
+  </script>
+</body>
+</html>
